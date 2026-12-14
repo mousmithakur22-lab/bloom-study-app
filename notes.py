@@ -94,7 +94,7 @@ def index():
     return render_template(
         "notes.html", notes=notes, subjects=subjects, semesters=semesters,
         search=search, selected_subject=subject, selected_semester=semester,
-        offline_user_id=g.user["id"],
+        offline_user_id=g.device_user,
     )
 
 

@@ -5,6 +5,11 @@
   <p class="eyebrow">YOUR WORKSPACE</p>
   <h1 class="dashboard-title">Welcome, {{ user['name'] }}.</h1>
   <p class="intro">Your study plan, deadlines and learning progress in one place.</p>
+  {% if config.DATABASE.startswith('/tmp/bloom/') %}
+  <p class="intro" role="status">Temporary storage. Accounts and files can disappear when the server sleeps or restarts.
+    <a class="download-link" href="{{ url_for('auth.workspace_export') }}">Download study data and notes (.zip)</a>
+  </p>
+  {% endif %}
 
   <div class="dashboard-quick-actions"><a class="primary-button" href="#quick-task">Add a task</a><a class="download-link" href="{{ url_for('notes.index') }}">Add a note</a><a class="download-link" href="{{ url_for('projects.index') }}">Open TeamSpace</a><a class="download-link" href="{{ url_for('skills.index') }}">Open SkillPath</a></div>
 

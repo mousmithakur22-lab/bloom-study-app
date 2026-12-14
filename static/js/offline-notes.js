@@ -20,7 +20,9 @@
     button.textContent = "Saving…";
     try {
       const response = await fetch(card.dataset.downloadUrl, { credentials: "same-origin" });
-      if (!response.ok) throw new Error("Could not download this note.");
+      if (response.redirected || !response.ok || !response.headers.get("content-disposition")?.includes("attachment")) {
+        throw new Error("Sign in and retry this download.");
+      }
       const blob = await response.blob();
       const db = await openDatabase();
       const record = {
@@ -37,7 +39,7 @@
         const transaction = db.transaction(STORE, "readwrite");
         transaction.objectStore(STORE).put(record);
         transaction.oncomplete = resolve;
-        transaction.onerror = () => reject(transaction.error);
+        transaction.onerror = transaction.onabort = () => reject(transaction.error || new Error("Save failed"));
       });
       button.textContent = "Saved offline";
     } catch (error) {
@@ -54,14 +56,20 @@
 
   const list = document.getElementById("offline-note-list");
   if (!list) return;
-  const userId = localStorage.getItem("bloom-offline-user-id");
   const empty = document.getElementById("offline-note-empty");
+  let userId;
+  try { userId = localStorage.getItem("bloom-offline-user-id"); } catch {}
+  if (!userId) {
+    empty.hidden = false;
+    empty.textContent = "Sign in online with browser storage enabled to access your saved notes.";
+    return;
+  }
   openDatabase().then((db) => new Promise((resolve, reject) => {
     const request = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   })).then((records) => {
-    const visible = records.filter((record) => !userId || record.userId === String(userId));
+    const visible = records.filter((record) => record.userId === userId);
     empty.hidden = visible.length > 0;
     for (const record of visible.sort((a, b) => b.savedAt.localeCompare(a.savedAt))) {
       const item = document.createElement("article");

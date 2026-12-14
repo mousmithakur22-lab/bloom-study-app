@@ -1,16 +1,19 @@
-const CACHE_NAME = "bloom-shell-v3";
+const CACHE_NAME = "bloom-shell-v4";
 const SHELL_FILES = [
   "/static/css/style.css",
   "/static/css/pastel.css?v=1",
   "/static/js/main.js",
   "/static/js/offline-notes.js",
   "/static/manifest.json",
+  "/static/bloom-192.png",
+  "/static/bloom-512.png",
   "/static/offline.html"
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES)));
-  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) =>
+    cache.addAll(SHELL_FILES.map(url => new Request(url, {cache: "reload"})))
+  ).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -18,9 +21,8 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) => Promise.all(
       keys.filter((key) => key.startsWith("bloom-shell-") && key !== CACHE_NAME)
         .map((key) => caches.delete(key))
-    ))
+    )).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -44,7 +46,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(async () => {
+    event.respondWith(fetch(request).then(response => {
+      if ([502, 503, 504].includes(response.status)) throw new Error("Temporarily unavailable");
+      return response;
+    }).catch(async () => {
       const offlinePage = await caches.match("/static/offline.html");
       return offlinePage || new Response("You are offline.", {
         status: 503,

@@ -1,6 +1,9 @@
 """Integration coverage for the BLOOM project blueprint and its core workflows."""
 
 import io
+import json
+import zipfile
+from PIL import Image
 import re
 import sqlite3
 import tempfile
@@ -166,6 +169,22 @@ class BloomIntegrationTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 302)
 
+    def test_install_manifest_and_offline_assets(self):
+        with self.client.get("/static/manifest.json") as response:
+            manifest = json.loads(response.data)
+        self.assertEqual(manifest["scope"], "/")
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual({icon["sizes"] for icon in manifest["icons"]}, {"192x192", "512x512"})
+        for icon in manifest["icons"]:
+            with self.client.get(icon["src"]) as response, Image.open(io.BytesIO(response.data)) as image:
+                self.assertEqual(icon["sizes"], "%dx%d" % image.size)
+                image.verify()
+        with self.client.get("/service-worker.js") as response:
+            shell = response.get_data(as_text=True).split("const SHELL_FILES = ")[1].split(";")[0]
+        for path in json.loads(shell):
+            with self.client.get(path) as response:
+                self.assertEqual(response.status_code, 200, path)
+
     def test_private_note_upload_download_recent_and_offline_shell(self):
         client, user_id, token = self.logged_in_client("Note Owner", "note@example.com")
         response = client.post("/notes/upload", data={
@@ -179,6 +198,15 @@ class BloomIntegrationTests(unittest.TestCase):
         self.assertIn(b"Revise with Bloomie", client.get("/notes/").data)
         self.assertIn(b'data-note-name="algebra.pdf"', client.get(f"/revision?note={note_id}").data)
         other, _, _ = self.logged_in_client("Other reader", "secondreader@example.com")
+        self.assertEqual(self.app.test_client().get("/workspace-export").status_code, 302)
+        for reader, count in [(client, 1), (other, 0)]:
+            with reader.get("/workspace-export") as result, zipfile.ZipFile(io.BytesIO(result.data)) as archive:
+                self.assertEqual(result.headers["Cache-Control"], "no-store")
+                notes = json.loads(archive.read("study-data.json"))["notes"]
+                self.assertEqual(len(notes), count)
+                self.assertEqual(len(archive.namelist()), count + 1)
+                if count:
+                    self.assertEqual(archive.read(notes[0]["file"]), b"%PDF-1.4\nexample")
         self.assertEqual(other.get(f"/revision?note={note_id}").status_code, 404)
         download = client.get(f"/notes/{note_id}/download")
         self.assertEqual(download.status_code, 200)

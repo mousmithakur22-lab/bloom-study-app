@@ -2,9 +2,14 @@
   "name": "BLOOM Student Workspace",
   "short_name": "BLOOM",
   "description": "Study notes, deadlines and learning plans in one place.",
+  "id": "/",
   "start_url": "/",
+  "icons": [
+    {"src": "/static/bloom-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/bloom-512.png", "sizes": "512x512", "type": "image/png"}
+  ],
   "scope": "/",
   "display": "standalone",
   "background_color": "#f3f7f2",
-  "theme_color": "#287450"
+  "theme_color": "#655184"
 }

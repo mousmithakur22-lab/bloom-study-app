@@ -16,7 +16,10 @@
       location.href = userId ? '/device-settings' : '/restore';
     });
   }
-  if (userId) localStorage.setItem("bloom-offline-user-id", userId);
+  try {
+    if (userId) localStorage.setItem("bloom-offline-user-id", userId);
+    else localStorage.removeItem("bloom-offline-user-id");
+  } catch { /* Continue online when browser storage is blocked. */ }
 
   if (!window.BLOOMDevice && "serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {

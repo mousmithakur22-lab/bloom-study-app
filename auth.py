@@ -1,6 +1,11 @@
 """Registration, login, logout, and protected dashboard routes."""
 
 import hmac
+import json
+import tempfile
+import zipfile
+from pathlib import Path
+from flask import send_file
 import hashlib
 import secrets
 import sqlite3
@@ -39,6 +44,11 @@ def load_logged_in_user():
     g.user = get_db().execute(
         "SELECT id, name, email FROM users WHERE id = ?", (user_id,)
     ).fetchone() if user_id is not None else None
+    # Numeric IDs can be reused after an ephemeral database is reset.
+    g.device_user = hmac.new(
+        str(current_app.secret_key).encode(),
+        f"device:{user_id}:{g.user['email']}".encode(), "sha256"
+    ).hexdigest() if g.user else ""
 
 
 @auth_bp.before_app_request
@@ -240,6 +250,38 @@ def logout():
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("home"))
+
+
+@auth_bp.get("/workspace-export")
+@login_required
+def workspace_export():
+    """Download only this account's study records and original note files."""
+    uid = g.user["id"]
+    db = get_db()
+    data = {}
+    for table in ("projects", "tasks", "skills", "study_sessions", "learning_goals", "reminders", "notes"):
+        data[table] = [dict(row) for row in db.execute(
+            f"SELECT * FROM {table} WHERE owner_id = ?", (uid,)
+        )]
+    folder = (Path(current_app.instance_path) / "uploads").resolve()
+    output = tempfile.SpooledTemporaryFile(max_size=1024 * 1024)
+    try:
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+            for note in data["notes"]:
+                path = (folder / note.pop("storage_key")).resolve()
+                if path.parent == folder and path.is_file():
+                    name = f"notes/{note['id']}-{Path(note['original_filename']).name}"
+                    archive.write(path, name)
+                    note["file"] = name
+                else:
+                    note["file"] = "Original file unavailable"
+            archive.writestr("study-data.json", json.dumps(data, ensure_ascii=False, indent=2))
+        output.seek(0)
+        return send_file(output, mimetype="application/zip", as_attachment=True,
+                         download_name="BLOOM-study-data.zip", conditional=False)
+    except Exception:
+        output.close()
+        raise
 
 
 @auth_bp.get("/dashboard")

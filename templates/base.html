@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#655184">
+  <link rel="apple-touch-icon" href="/static/bloom-180.png">
+  <link rel="icon" href="/static/bloom-192.png">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <title>{% block title %}BLOOM{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='bloom-reference-3') }}">
@@ -12,7 +14,7 @@
   {% block extra_styles %}{% endblock %}
   {% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='css/mini-lesson.css') }}">{% endif %}
 </head>
-<body data-page="{{ request.endpoint }}" data-user-id="{{ g.user['id'] if g.user else '' }}" class="{% if g.user %}workspace-body{% endif %} {% block body_class %}{% endblock %}">
+<body data-page="{{ request.endpoint }}" data-user-id="{{ g.device_user }}" class="{% if g.user %}workspace-body{% endif %} {% block body_class %}{% endblock %}">
   {% if g.user %}
     <div class="app-shell">
       <aside class="app-sidebar">
