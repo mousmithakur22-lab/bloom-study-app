@@ -24,6 +24,7 @@ jobs:
           export BLOOM_SECRET_KEY="$(openssl rand -hex 32)"
           docker run -d --name bloom -e BLOOM_SECRET_KEY -v bloom-data:/var/data -p 127.0.0.1:8080:8080 bloom:test
           trap 'docker logs bloom' EXIT
-          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/healthz | python -c "import sys,json; assert json.load(sys.stdin)['status']=='ok'"
+          curl -fsS --retry 12 --retry-delay 2 --retry-all-errors --max-time 5 -o "$RUNNER_TEMP/health.json" http://127.0.0.1:8080/healthz
+          python -c "import sys,json; assert json.load(sys.stdin)['status']=='ok'" < "$RUNNER_TEMP/health.json"
           curl -fsS http://127.0.0.1:8080/ > /dev/null
           docker exec bloom test -s /var/data/bloom.sqlite3
