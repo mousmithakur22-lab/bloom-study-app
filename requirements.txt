@@ -1,0 +1,13 @@
+Flask>=3.0,<4.0
+gunicorn>=22.0,<24.0
+tzdata>=2024.1
+pdfminer.six>=20260107
+Pillow>=12.2
+pypdfium2>=5.14
+winrt-Windows.Media.Ocr; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging; sys_platform == "win32"
+winrt-Windows.Storage.Streams; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+winrt-Windows.Globalization; sys_platform == "win32"
+certifi>=2026.1.4

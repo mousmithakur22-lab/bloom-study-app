@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}LearnSpace | BLOOM{% endblock %}
+{% block content %}
+<section class="learnspace">
+  <div class="learnspace-heading">
+    <div><p class="eyebrow">LEARNSPACE</p><h1 class="dashboard-title">Your notes, growing together.</h1><p class="intro">Upload and organize study material by subject, semester and unit.</p></div>
+    <a class="text-link" href="{{ url_for('auth.dashboard') }}">Back to dashboard</a>
+  </div>
+
+  <aside class="offline-banner" role="status"><span id="network-status">Online notes ready</span><a class="text-link" href="{{ url_for('static', filename='offline.html') }}">Open My Offline Notes</a></aside>
+  <div class="notes-layout">
+    <section class="upload-card">
+      <p class="eyebrow">ADD STUDY MATERIAL</p><h2>Upload a note</h2>
+      <p class="muted-copy">PDF, TXT, DOCX, PPTX, PNG or JPG. Maximum file size: 10 MB.</p>
+      <form method="post" action="{{ url_for('notes.upload') }}" enctype="multipart/form-data" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="title">Note title</label><input id="title" name="title" maxlength="120" required>
+        <label for="subject">Subject</label><input id="subject" name="subject" maxlength="80" required>
+        <div class="form-row"><div><label for="semester">Semester</label><input id="semester" name="semester" maxlength="40" placeholder="e.g. Semester 2"></div><div><label for="unit">Unit</label><input id="unit" name="unit" maxlength="80" placeholder="e.g. Unit 1"></div></div>
+        <label for="note_file">Choose file</label><input id="note_file" name="note_file" type="file" accept=".pdf,.txt,.docx,.pptx,.png,.jpg,.jpeg" required>
+        <button class="primary-button form-button" type="submit">Upload note</button>
+      </form>
+    </section>
+
+    <section class="notes-list-section">
+      <div class="library-heading"><div><p class="eyebrow">YOUR LIBRARY</p><h2>Study materials</h2><p>Keep each subject easy to find.</p></div><span class="library-count">{{ notes|length }} shown</span></div>
+      <form method="get" action="{{ url_for('notes.index') }}" class="filter-bar">
+        <label class="sr-only" for="q">Search notes</label><input id="q" name="q" value="{{ search }}" placeholder="Search title, subject or unit">
+        <label class="sr-only" for="subject-filter">Filter by subject</label><select id="subject-filter" name="subject"><option value="">All subjects</option>{% for item in subjects %}<option value="{{ item['subject'] }}" {% if selected_subject == item['subject'] %}selected{% endif %}>{{ item['subject'] }}</option>{% endfor %}</select>
+        <label class="sr-only" for="semester-filter">Filter by semester</label><select id="semester-filter" name="semester"><option value="">All semesters</option>{% for item in semesters %}<option value="{{ item['semester'] }}" {% if selected_semester == item['semester'] %}selected{% endif %}>{{ item['semester'] }}</option>{% endfor %}</select>
+        <button type="submit" class="filter-button">Search</button>
+      </form>
+      {% if subjects %}<nav class="subject-chips" aria-label="Filter by subject"><a class="{{ 'selected' if not selected_subject else '' }}" href="{{ url_for('notes.index') }}">All subjects</a>{% for item in subjects %}<a class="{{ 'selected' if selected_subject == item['subject'] else '' }}" href="{{ url_for('notes.index', subject=item['subject']) }}">{{ item['subject'] }}</a>{% endfor %}</nav>{% endif %}
+      {% if notes %}
+        <div class="notes-list">
+          {% for note in notes %}
+            <article class="note-item" data-note-id="{{ note['id'] }}" data-user-id="{{ offline_user_id }}" data-title="{{ note['title'] }}" data-subject="{{ note['subject'] }}" data-filename="{{ note['original_filename'] }}" data-download-url="{{ url_for('notes.download', note_id=note['id']) }}">
+              <div class="note-symbol" aria-hidden="true">N</div>
+              <div class="note-info"><h3>{{ note['title'] }}</h3><p>{{ note['subject'] }}{% if note['semester'] %} / {{ note['semester'] }}{% endif %}{% if note['unit'] %} / {{ note['unit'] }}{% endif %}</p><small>{{ note['original_filename'] }}</small></div>
+              <div class="note-actions"><a class="text-link" href="{{ url_for('revision.index', note=note['id']) }}">Revise with Bloomie</a><form method="post" action="{{ url_for('notes.toggle_bookmark', note_id=note['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="bookmark-button" type="submit" aria-label="{{ 'Remove bookmark' if note['is_bookmarked'] else 'Bookmark note' }}">{{ '★' if note['is_bookmarked'] else '☆' }}</button></form><a class="download-link" href="{{ url_for('notes.download', note_id=note['id']) }}">Download</a><button class="download-link offline-save" type="button">Save offline</button></div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-notes"><span aria-hidden="true">✿</span><h2>No notes here yet</h2><p>Upload a file to start your collection. Your notes will appear in this list.</p></div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='js/offline-notes.js') }}" defer></script>
+{% endblock %}

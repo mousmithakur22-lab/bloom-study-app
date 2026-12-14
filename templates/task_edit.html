@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Edit task | BLOOM{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-card">
+  <p class="eyebrow">DEADLINE TRACKER</p><h1 class="auth-title">Edit task</h1>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Task name</label><input id="title" name="title" maxlength="160" value="{{ task['title'] }}" required>
+    <div class="form-row"><div><label for="due-date">Due date</label><input id="due-date" name="due_date" type="date" value="{{ task['due_at'][:10] if task['due_at'] else '' }}"></div><div><label for="due-time">Due time</label><input id="due-time" name="due_time" type="time" value="{{ task['due_at'][11:16] if task['due_at'] and task['due_at']|length > 15 else '' }}"></div></div>
+    <label for="priority">Priority</label><select id="priority" name="priority">{% for value in ['low', 'medium', 'high', 'urgent'] %}<option value="{{ value }}" {% if task['priority'] == value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}</select>
+    <label for="estimated-minutes">Estimated time (minutes)</label><input id="estimated-minutes" name="estimated_minutes" type="number" min="5" max="480" step="5" value="{{ task['estimated_minutes'] }}" required>
+    <label for="remind-at">Reminder date and time</label><input id="remind-at" name="remind_at" type="datetime-local" value="{{ reminder['remind_at'] if reminder else '' }}"><label for="reminder-channel">Reminder type</label><select id="reminder-channel" name="reminder_channel"><option value="in_app" {% if not reminder or reminder['channel'] == 'in_app' %}selected{% endif %}>In-app and browser</option><option value="email" {% if reminder and reminder['channel'] == 'email' %}selected{% endif %}>Email</option></select>
+    <button class="primary-button form-button" type="submit">Save changes</button>
+  </form>
+</div></section>
+{% endblock %}

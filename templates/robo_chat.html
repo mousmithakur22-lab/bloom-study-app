@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+{% block title %}Robo | BLOOM{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Ask Robo</h1>
+  {% if config.AI_PROVIDER == 'disabled' %}
+    <p>AI is not connected. For local use, run <code>python setup_ai.py</code> in the project terminal and restart BLOOM.</p>
+  {% else %}
+    <p>Provider &middot; {{ config.AI_PROVIDER }}</p>
+  {% endif %}
+  <form id="robo-question" action="{{ url_for('robo.chat') }}" method="post">
+    <label for="question">What would you like to understand?</label>
+    <textarea id="question" required maxlength="2000" rows="3" placeholder="How does photosynthesis work?"></textarea>
+    <div class="movie-options">
+      <label for="robo-mode">Explain as</label>
+      <select id="robo-mode"><option value="auto">Text</option><option value="2d">2D video lesson</option><option value="3d">3D video lesson</option></select>
+      <button type="submit" class="primary-button">Explain</button>
+    </div>
+  </form>
+  <button type="button" id="lesson-example" class="text-link">Play sample lesson &middot; Earth's orbit</button>
+  <p id="answer" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+  <div id="robo-followup"></div>
+  <ol id="steps"></ol>
+</section>
+<script>
+const roboForm = document.getElementById('robo-question');
+roboForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = roboForm.querySelector('button');
+  const answer = document.getElementById('answer');
+  const steps = document.getElementById('steps');
+  steps.replaceChildren();
+  const followup = document.getElementById('robo-followup');
+  followup.replaceChildren();
+  const question = document.getElementById('question').value;
+  const mode = document.getElementById('robo-mode').value;
+  button.disabled = true;
+  answer.textContent = 'Working on your question…';
+  try {
+    const response = await fetch(roboForm.action, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': {{ csrf_token() | tojson }}},
+      body: JSON.stringify({message: question, mode})
+    });
+    const data = await response.json();
+    answer.textContent = data.error || data.answer || data.reply || data.summary || 'Please try again.';
+    if (response.ok && !data.error) {
+      window.BloomWorkspace?.offer(followup, question, answer.textContent, data);
+      if (mode !== 'auto') window.BloomLesson.open(question, answer.textContent, data, mode);
+    }
+    for (const node of data.diagram?.nodes || []) {
+      const item = document.createElement('li');
+      item.textContent = [node.label, node.detail].filter(Boolean).join(' — ');
+      steps.append(item);
+    }
+  } catch {
+    answer.textContent = 'Could not load an answer. Refresh the page and try again.';
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+{% endblock %}

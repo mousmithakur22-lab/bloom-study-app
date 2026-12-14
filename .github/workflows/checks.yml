@@ -1,0 +1,29 @@
+name: BLOOM checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.cjs
+      - run: docker build -t bloom:test .
+      - name: Run Python tests inside production image
+        run: docker run --rm -v "$PWD/tests:/app/tests:ro" -e BLOOM_HTTPS=0 -e BLOOM_AI_PROVIDER=disabled bloom:test python -m unittest discover -s tests -v
+      - name: Check Gunicorn startup and persistent storage
+        run: |
+          set -eu
+          docker volume create bloom-data
+          export BLOOM_SECRET_KEY="$(openssl rand -hex 32)"
+          docker run -d --name bloom -e BLOOM_SECRET_KEY -v bloom-data:/var/data -p 127.0.0.1:8080:8080 bloom:test
+          trap 'docker logs bloom' EXIT
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/healthz | python -c "import sys,json; assert json.load(sys.stdin)['status']=='ok'"
+          curl -fsS http://127.0.0.1:8080/ > /dev/null
+          docker exec bloom test -s /var/data/bloom.sqlite3

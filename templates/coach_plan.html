@@ -1,0 +1,25 @@
+<section class="planner-card coach-plan-card" id="bloomie-plan-builder" aria-labelledby="coach-plan-title">
+  <p class="eyebrow">A LITTLE HELP FROM BLOOMIE</p>
+  <h2 id="coach-plan-title">Your goal, one day at a time.</h2>
+  <p>Tell me what you're preparing for. I'll suggest daily learning sessions for you to review and save.</p>
+  <form id="coach-plan-form" action="{{ url_for('study.coach_plan') }}" method="post" data-timeout="{{ 610000 if config.AI_PROVIDER == 'ollama' else 95000 }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="coach-goal">Your goal, current skills and preferred language</label>
+    <textarea id="coach-goal" name="goal" rows="2" maxlength="1000" placeholder="Python developer interview at Infosys. I know the basics. Explain in Hinglish." required></textarea>
+    <div class="coach-plan-fields">
+      <label>Start date<input type="date" name="start" value="{{ today.isoformat() }}" min="{{ today.isoformat() }}" required></label>
+      <label>Days<input type="number" name="days" min="1" max="14" value="7" required></label>
+      <label>Minutes per day<input type="number" name="minutes" min="15" max="120" value="30" required></label>
+    </div>
+    <button class="primary-button" type="submit">Preview my AI plan</button>
+    <p class="muted-copy">{{ 'Your goal is processed locally by Ollama. Replies may take a few minutes.' if config.AI_PROVIDER == 'ollama' else ('Bloomie AI is disabled.' if config.AI_PROVIDER == 'disabled' else 'Your goal is sent to ' ~ config.AI_PROVIDER ~ '.') }} Sessions are flexible: choose your study time each day. Existing sessions stay in place.</p>
+  </form>
+  <p id="coach-plan-status" role="status" aria-live="polite"></p>
+  <div id="coach-plan-preview" hidden>
+    <h3>Here's your plan</h3>
+    <p>Review these sessions before adding them. To adjust the plan, change your goal or timing above and generate again.</p>
+    <ol id="coach-plan-sessions" class="suggestion-list"></ol>
+    <button type="button" class="primary-button" id="coach-plan-save" data-url="{{ url_for('study.save_coach_plan') }}">Add to my planner</button>
+    <a id="coach-plan-view" class="text-link" href="{{ url_for('auth.dashboard') }}" hidden>View saved sessions and track progress</a>
+  </div>
+</section>

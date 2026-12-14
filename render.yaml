@@ -1,0 +1,22 @@
+# Paid service and disk. Review the estimate before applying.
+services:
+  - type: web
+    name: bloom-study-app
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    numInstances: 1
+    autoDeployTrigger: checksPass
+    disk:
+      name: bloom-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: BLOOM_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: BLOOM_INSTANCE_PATH
+        value: /var/data
+      - key: BLOOM_DATABASE
+        value: /var/data/bloom.sqlite3

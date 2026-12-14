@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Revision session | BLOOM{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/revision.css', v='workspace-9') }}">{% endblock %}
+{% block content %}
+<div class="revision-heading"><p class="eyebrow">LEARN IT. CONNECT IT. REMEMBER IT.</p><h1>Revision with Bloomie</h1><p>Turn your study material into a little clarity.</p></div>
+<div class="revision-layout">
+<section class="planner-card revision-input">
+  <h2>What are we revising?</h2>
+  <p>Choose one source below. Bloomie will make a summary, flowchart, concept map and practice questions.</p>
+  <form id="revision-form" {% if selected_note %}data-note-url="{{ url_for('notes.download', note_id=selected_note.id) }}" data-note-name="{{ selected_note.original_filename }}"{% endif %} data-timeout="{{ 620000 if config.AI_PROVIDER == 'ollama' else 155000 }}" data-preview="{{ url_for('revision.preview') }}" action="{{ url_for('revision.generate') }}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="revision-source">Study material</label>
+    <select id="revision-source"><option value="file">Upload a photo or document</option><option value="link">Public website or file link</option><option value="notes">Paste study notes</option></select>
+    <div data-source="file">
+      <div id="revision-dropzone" class="revision-dropzone">
+        <span class="revision-upload-icon" aria-hidden="true">↑</span>
+        <strong>Add your study material</strong><p>Drop a file here or choose an option below.</p>
+        <div class="revision-upload-actions"><button type="button" id="revision-browse" class="secondary-button">Choose file</button><button type="button" id="revision-camera" class="secondary-button">Take photo</button></div>
+        <input id="revision-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.docx,.pptx" hidden>
+        <input id="revision-capture" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <p class="muted-copy">PDF, PNG, JPG, WebP, DOCX, PPTX, TXT or Markdown · up to 8 MB.</p>
+      <div id="revision-camera-panel" class="revision-camera-panel" hidden>
+        <video id="revision-video" autoplay muted playsinline aria-label="Live camera preview"></video>
+        <p>Keep the page flat, well lit, and fully inside the frame.</p>
+        <div class="revision-upload-actions"><button type="button" id="revision-snap" class="primary-button" disabled>Capture photo</button><button type="button" id="revision-camera-close" class="secondary-button">Cancel</button></div>
+      </div>
+      <div id="revision-selection" class="revision-selection" hidden>
+        <img id="revision-preview" alt="Selected study photo" hidden>
+        <div class="revision-file-info"><strong id="revision-filename"></strong><small id="revision-filesize"></small></div>
+        <button type="button" id="revision-remove" aria-label="Remove selected file">Remove</button>
+      </div>
+      <p id="revision-upload-status" role="status" aria-live="polite"></p>
+    </div>
+    <div data-source="link" hidden><label for="revision-link">Public HTTPS link</label><input id="revision-link" name="link" type="url" maxlength="2048" placeholder="https://example.com/lesson" disabled><p class="muted-copy">Public webpages and direct file links. For videos or pages that need a login, paste the transcript or upload the material.</p></div>
+    <div data-source="notes" hidden><label for="revision-notes">Your notes</label><textarea id="revision-notes" name="notes" rows="10" maxlength="40000" placeholder="Paste the lesson you want to revise…" disabled></textarea></div>
+    <div><label for="revision-language">Explain in</label><select id="revision-language" name="language"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
+    <button type="submit" class="secondary-button" id="revision-local">Local revision &middot; No Gemini</button>
+    <small>Read photos, scans, PDF pages 1-25, Word and PowerPoint text, notes or public HTTPS links. Local mode uses the original language. Check scanned text for mistakes.</small>
+    <p id="revision-status" role="status" aria-live="polite"></p>
+    <button class="primary-button" type="submit" id="revision-submit">Make my revision pack</button>
+    <p class="muted-copy">{{ 'Bloomie uses Ollama on this computer. Paste notes, upload TXT/Markdown, or use a public text link. Images and PDFs use local text recognition. Large revision packs may take several minutes.' if config.AI_PROVIDER == 'ollama' else 'Only the AI option sends material to ' ~ config.AI_PROVIDER ~ ' to create your pack.' }} Uploads are not saved. Practice automatically uses your latest pack in this browser tab. Download your notes before leaving. AI can make mistakes; check against your source.</p>
+  </form>
+
+</section>
+<section class="revision-output planner-card" aria-label="Revision pack" aria-busy="false">
+  <div id="revision-feedback" role="status" hidden></div>
+  <details id="revision-excerpt" hidden open><summary>Source preview</summary><p id="revision-source-text"></p></details>
+  <section id="revision-recall" hidden>
+    <h3>Quick practice from your text</h3>
+    <p>Tap a sentence to reveal the missing word. These exercises use the original text and work without AI.</p>
+    <div id="revision-cards"></div>
+  </section>
+  <div id="revision-empty"><h2>Big chapters. Small steps.</h2><p>Your summary, key points, flowchart and concept map will appear here.</p></div>
+  <div id="revision-result" hidden><div class="revision-result-header"><h2 id="revision-title"></h2><button type="button" id="watch-revision" class="secondary-button">Watch lesson</button><button type="button" id="revision-download" class="secondary-button">Download notes</button></div>
+    <h3>Quick summary</h3><p id="revision-summary" class="revision-prose"></p>
+    <h3>Remember these</h3><ul id="revision-points"></ul>
+    <h3>Step by step</h3><ol id="revision-flow" class="revision-flow" aria-label="Flowchart"></ol>
+    <h3>Connect the concepts</h3><div class="revision-map"><strong id="revision-center"></strong><ul id="revision-branches"></ul></div>
+    <section id="revision-answer-review"><h3>Test yourself</h3><p>Try answering first, then open each card to check.</p><div id="revision-questions"></div></section>
+    <button type="button" class="primary-button" id="revision-start-practice" data-url="{{ url_for('revision.practice') }}">Start quiz</button><p>Finished your revision? Start the quiz for this topic and earn rewards.</p>
+  </div>
+</section>
+</div>
+<script src="{{ url_for('static', filename='js/revision.js', v='workspace-9') }}" defer></script>
+{% endblock %}

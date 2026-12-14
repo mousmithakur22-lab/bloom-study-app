@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}SkillPath | BLOOM{% endblock %}
+{% block content %}
+<section class="learnspace">
+  <div class="learnspace-heading"><div><p class="eyebrow">SKILLPATH</p><h1 class="dashboard-title">Grow skills for what comes next.</h1><p class="intro">Track your proficiency, set concrete learning goals and compare your skills with a job description.</p></div><a class="text-link" href="{{ url_for('auth.dashboard') }}">Back to dashboard</a></div>
+
+  {% set finished_goals = goals|selectattr('progress', 'equalto', 100)|list %}
+  {% set average_level = ((skills|sum(attribute='level')) / (skills|length))|round(1) if skills else 0 %}
+  <div class="skill-overview-stats">
+    <article class="skill-stat-card skill-stat-featured"><span class="stat-icon">S</span><div><small>SKILLS TRACKED</small><strong>{{ skills|length }}</strong><span>your growing toolkit</span></div></article>
+    <article class="skill-stat-card"><span class="stat-icon">G</span><div><small>LEARNING GOALS</small><strong>{{ goals|length }}</strong><span>small steps in progress</span></div></article>
+    <article class="skill-stat-card"><span class="stat-icon">✓</span><div><small>GOALS COMPLETE</small><strong>{{ finished_goals|length }}</strong><span>milestones reached</span></div></article>
+    <article class="skill-stat-card"><span class="stat-icon">L</span><div><small>AVERAGE LEVEL</small><strong>{{ average_level }}<small> / 5</small></strong><span>proficiency across skills</span></div></article>
+  </div>
+  <aside class="weekly-focus-note"><span class="focus-note-icon">B</span><div><p class="eyebrow">A NOTE FOR THIS WEEK</p><strong>Progress comes from showing up a little at a time.</strong><p>Pick one skill, set a clear goal, and make a small step you can finish today.</p></div><span class="focus-note-tags"><i>Practice</i><i>Curiosity</i><i>Consistency</i></span></aside>
+
+  <section class="planner-card skill-create-card"><div class="planner-heading"><div><p class="eyebrow">MY SKILLS</p><h2>Skills I'm building</h2></div></div>
+    <form method="post" action="{{ url_for('skills.add') }}" class="skill-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="skill-name">Skill name</label><input id="skill-name" name="name" maxlength="80" placeholder="Python, communication, web development" required><button class="filter-button" type="submit">Add skill</button></form>
+    {% if skills %}<div class="skill-grid">{% for skill in skills %}
+      <article class="skill-panel">
+        <div class="skill-panel-heading"><div><h3>{{ skill['name'] }}</h3><div class="skill-meter" role="img" aria-label="Proficiency level {{ skill['level'] }} of 5"><i style="width: {{ skill['level'] * 20 }}%"></i></div></div>
+          <form method="post" action="{{ url_for('skills.update_level', skill_id=skill['id']) }}" class="skill-level-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="level-{{ skill['id'] }}">Proficiency level</label><select id="level-{{ skill['id'] }}" name="level">{% for value, label in [(1, 'New'), (2, 'Learning'), (3, 'Practicing'), (4, 'Confident'), (5, 'Strong')] %}<option value="{{ value }}" {% if skill['level'] == value %}selected{% endif %}>{{ value }} · {{ label }}</option>{% endfor %}</select><button class="filter-button" type="submit">Save</button></form>
+        </div>
+        <form method="post" action="{{ url_for('skills.add_goal', skill_id=skill['id']) }}" class="goal-add-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="goal-title-{{ skill['id'] }}">Learning goal</label><input id="goal-title-{{ skill['id'] }}" name="title" maxlength="160" placeholder="A goal for this skill" required><label class="sr-only" for="goal-date-{{ skill['id'] }}">Target date</label><input id="goal-date-{{ skill['id'] }}" name="target_date" type="date" aria-label="Goal target date"><button class="filter-button" type="submit">Add goal</button></form>
+        {% set skill_goals = goals_by_skill.get(skill['id'], []) %}
+        {% if skill_goals %}<ul class="goal-list">{% for goal in skill_goals %}<li><div class="goal-copy"><strong>{{ goal['title'] }}</strong><span>{{ goal['progress'] }}% complete{% if goal['target_date'] %} · Target {{ goal['target_date'] }}{% endif %}</span></div><form method="post" action="{{ url_for('skills.update_goal_progress', goal_id=goal['id']) }}" class="goal-progress-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="progress-{{ goal['id'] }}">Progress percent</label><input id="progress-{{ goal['id'] }}" name="progress" type="number" min="0" max="100" step="5" value="{{ goal['progress'] }}"><button class="filter-button" type="submit">Update</button></form><form method="post" action="{{ url_for('skills.delete_goal', goal_id=goal['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="task-delete" type="submit">Remove</button></form></li>{% endfor %}</ul>{% else %}<p class="muted-copy">No learning goals for this skill yet.</p>{% endif %}
+        <form method="post" action="{{ url_for('skills.delete', skill_id=skill['id']) }}" class="skill-remove-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="task-delete" type="submit">Remove skill</button></form>
+      </article>
+    {% endfor %}</div>{% else %}<div class="task-empty"><strong>Add a skill to get started.</strong><p>Track a skill you want to practice and set a goal to grow it.</p></div>{% endif %}
+  </section>
+
+  <section class="planner-card job-match-card"><div class="planner-heading"><div><p class="eyebrow">RULE-BASED MATCHING</p><h2>Compare with a job description</h2></div></div>
+    <p class="muted-copy">BLOOM checks your saved skills and a built-in list of common skills. It does not use an AI service.</p>
+    <form method="post" action="{{ url_for('skills.index') }}" class="job-description-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="job-description">Paste the job description</label><textarea id="job-description" name="job_description" maxlength="12000" rows="8" required>{{ description }}</textarea><button class="primary-button form-button" type="submit">Compare skills</button></form>
+    {% if present is not none %}<div class="match-results"><section><h3>Skills on your list</h3>{% if present %}<ul>{% for item in present %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p>No listed skills matched the description yet.</p>{% endif %}</section><section><h3>Suggested skills to add</h3>{% if missing %}<ul>{% for item in missing %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p>No missing skills from BLOOM’s built-in list were detected.</p>{% endif %}</section></div>{% endif %}
+  </section>
+</section>
+{% endblock %}

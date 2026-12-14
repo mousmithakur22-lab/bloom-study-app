@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Practice | BLOOM{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/revision.css', v='gifts-2') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/practice.css', v='gifts-2') }}">{% endblock %}
+{% block body_class %}practice-page{% endblock %}
+{% block content %}
+<div class="revision-heading"><p class="eyebrow">LEARN. PLAY. LEVEL UP.</p><h1>Practice with Bloomie</h1><p>Turn your revision topic into an animated lesson and a game. Answer questions, clear levels, and unlock classroom themes and robot designs.</p></div>
+<section class="planner-card revision-output practice-shell">
+<h2 id="practice-topic">Your next practice adventure</h2>
+<p id="practice-intro" role="status">Create a revision pack in this tab. Your latest topic and its questions will appear here automatically.</p>
+<a class="secondary-button" href="{{ url_for('revision.index') }}">Go to Revision</a>
+<section id="difficulty-picker" hidden class="difficulty-picker" aria-label="Choose quiz difficulty">
+<p class="eyebrow">YOUR PACE. YOUR CHALLENGE.</p><h2>Your path to the prize</h2><p id="difficulty-help">Choose a difficulty for your latest revision.</p>
+<div class="difficulty-grid">
+<button type="button" data-difficulty="easy" disabled><span class="difficulty-icon">01</span><strong>Easy</strong><span>Build your confidence</span><small>Recall key facts and warm up.</small></button>
+<button type="button" data-difficulty="medium" disabled><span class="difficulty-icon">02</span><strong>Medium</strong><span>Connect the ideas</span><small>Check how well you understand.</small></button>
+<button type="button" data-difficulty="hard" disabled><span class="difficulty-icon">03</span><strong>Hard</strong><span>Put knowledge to work</span><small>Apply ideas to a new situation.</small></button>
+</div></section>
+<div id="challenge-bar" hidden><span id="challenge-label"></span><button type="button" id="change-difficulty">View levels</button></div>
+<p id="practice-lock-status" role="status"></p>
+<a id="revision-practice-link" href="#revision-practice" hidden><span id="practice-nav-label">Practice</span></a>
+<div id="revision-answer-review" hidden></div>
+    <section class="bloom-adventure" id="bloom-adventure" hidden aria-label="Learn and play with Bloomie">
+      <p class="eyebrow">WATCH · UNDERSTAND · PLAY</p>
+      <div class="quiz-companion"><div><p class="eyebrow">YOUR STUDY SIDEKICK</p><h3>You've got this.</h3><p>One question at a time. Two chances to shine.</p></div><div class="lesson-robot" aria-label="Your selected Bloomie design"><span class="robot-antenna"></span><div class="robot-face"><i></i><i></i><span class="robot-mouth"></span></div><div class="robot-body">B</div></div></div>
+      <p id="lesson-demo-label" hidden></p>
+      <div id="practice-lesson">
+      <div class="bloom-stage">
+        <div class="lesson-robot" aria-hidden="true"><span class="robot-antenna"></span><div class="robot-face"><i></i><i></i><span class="robot-mouth"></span></div><div class="robot-body">B</div></div>
+        <div class="lesson-scene" aria-live="polite"><p id="lesson-count"></p><p id="lesson-text"></p></div>
+      </div>
+      <div class="lesson-controls"><button type="button" id="lesson-prev">Previous</button><button type="button" id="lesson-play">Play lesson</button><button type="button" id="lesson-next">Next</button><button type="button" id="lesson-voice" aria-pressed="false">Voice off</button></div>
+      <button type="button" id="lesson-complete" hidden>Finish studying &amp; start practice</button>
+      <p class="muted-copy" id="lesson-voice-status">Optional voice uses your browser's available voices. You can always read the lesson.</p>
+      </div>
+      <section class="revision-game" id="revision-practice" aria-label="Practice adventure" hidden>
+        <h3>Practice adventure</h3><p>Clear every question in each level to unlock the next. You have two attempts per question. Pass every question to earn your prize.</p>
+        <progress id="game-progress" value="0" max="1" aria-label="Questions completed"></progress>
+        <p id="game-level"></p><h4 id="game-question" tabindex="-1"></h4><div id="game-options"></div>
+        <p id="game-attempts" role="status"></p><button type="button" id="game-retry" hidden>Retry quiz</button>
+        <p id="game-feedback" role="status"></p><button type="button" id="game-next" hidden>Continue</button>
+      </section>
+      <section id="quiz-finish" class="quiz-finish" hidden aria-labelledby="quiz-finish-title">
+        <span class="finish-medal" aria-hidden="true">★</span>
+        <p class="eyebrow">EASY ✓ &nbsp; MEDIUM ✓ &nbsp; HARD ✓</p>
+        <h2 id="quiz-finish-title" tabindex="-1">You completed every level!</h2>
+        <p>You kept going, learned from each question, and made it to the finish. Bloomie has a gift for you!</p>
+        <a class="primary-button" href="#game-rewards">Choose your gift ↓</a>
+        <a class="secondary-button" href="{{ url_for('revision.index') }}">Revise a new topic</a>
+      </section>
+      <section id="game-rewards" hidden class="revision-rewards" aria-label="Choose your gift"><p class="eyebrow">YOUR GIFT COLLECTION</p><h3>Unlock your next look</h3><p id="reward-status" role="status">Your gifts are unlocked! Choose a theme and a new Bloomie design below.</p>
+        <div class="reward-controls"><label>Classroom theme<select id="reward-theme"><option value="lavender">Lavender</option><option value="ocean" disabled>Ocean · locked</option><option value="sunset" disabled>Sunset · locked</option></select></label><label>Bloomie design<select id="reward-robot"><option value="classic">Classic</option><option value="space" disabled>Space · locked</option><option value="cat" disabled>Cat · locked</option></select></label></div>
+        <p class="muted-copy">Win a full quiz to unlock one gift: Ocean theme, Space robot, Sunset theme, then Cat robot. Replaying the same quiz does not unlock another gift. Previously earned gifts stay yours. Rewards are saved for your account in this browser. Study material is not saved.</p>
+      </section>
+    </section>
+</section>
+<script src="{{ url_for('static', filename='js/revision-adventure.js', v='gifts-2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/practice.js', v='topic-8') }}" defer></script>
+{% endblock %}

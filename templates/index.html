@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}BLOOM | Learn. Grow. Bloom.{% endblock %}
+{% block content %}
+<section class="hero" id="about">
+  <div class="hero-copy">
+    <p class="eyebrow">YOUR STUDENT WORKSPACE</p>
+    <h1>Make room<br>to <span>grow.</span></h1>
+    <p class="intro">Keep your notes, plans, team projects and learning goals together, so you can focus on what comes next.</p>
+    {% if session.get('user_id') %}<a class="primary-button" id="get-started" href="{{ url_for('auth.dashboard') }}">Open my dashboard <span aria-hidden="true">→</span></a>
+    {% else %}<a class="primary-button" id="get-started" href="{{ url_for('auth.register') }}">Create your account <span aria-hidden="true">→</span></a>{% endif %}
+    <div class="hero-trust"><span>Notes in one place</span><i></i><span>Plans that fit your day</span></div>
+  </div>
+  <div class="hero-art bloom-preview" aria-label="Preview of the BLOOM study dashboard">
+    <div class="preview-orbit orbit-one"><span class="preview-symbol">14</span><div><strong>Exam countdown</strong><small>Days left to prepare</small></div></div>
+    <div class="preview-orbit orbit-two"><span class="preview-symbol">45</span><div><strong>Focus blocks</strong><small>Work, then take a break</small></div></div>
+    <div class="preview-phone"><div class="phone-speaker"></div><p class="preview-greeting">Good morning</p><h2>Your day, in bloom.</h2>
+      <div class="preview-session"><span class="session-dot"></span><div><strong>Focus block</strong><small>Biology · 9:00 AM</small></div><b>25m</b></div>
+      <div class="preview-session"><span class="session-dot session-dot-sage"></span><div><strong>Review notes</strong><small>Chapter 4 · 10:00 AM</small></div><b>30m</b></div>
+      <div class="preview-session"><span class="session-dot session-dot-gold"></span><div><strong>Take a break</strong><small>Reset and recharge</small></div><b>5m</b></div>
+      <div class="preview-progress"><span>Weekly progress</span><strong>3 of 5 goals</strong><i><b></b></i></div>
+    </div>
+    <div class="preview-leaf leaf-one"></div><div class="preview-leaf leaf-two"></div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <p class="eyebrow">A LITTLE SPACE FOR EVERYTHING</p>
+  <h2>Build good study habits, one day at a time.</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><span>01 / LIBRARY</span><h3>LearnSpace</h3><p>Keep subject notes tidy, searchable and ready when you need them.</p></article>
+    <article class="feature-card"><span>02 / TOGETHER</span><h3>TeamSpace</h3><p>Share project work, assign tasks and follow your team's progress.</p></article>
+    <article class="feature-card"><span>03 / MY DAY</span><h3>Deadline tracker</h3><p>Give every task a priority, a due date and a reminder.</p></article>
+    <article class="feature-card"><span>04 / FOCUS</span><h3>Smart study plan</h3><p>Break big assignments into calm, focused sessions and short rests.</p></article>
+    <article class="feature-card"><span>05 / GROWTH</span><h3>SkillPath</h3><p>Set learning goals and see the skills you're building over time.</p></article>
+    <article class="feature-card"><span>06 / ANYWHERE</span><h3>Offline notes</h3><p>Save selected class material for when the connection drops.</p></article>
+  </div>
+</section>
+{% endblock %}

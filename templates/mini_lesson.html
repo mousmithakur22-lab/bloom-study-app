@@ -1,0 +1,21 @@
+﻿<dialog id="mini-lesson" aria-labelledby="movie-title">
+  <header>
+    <div><small>BLOOMIE &nbsp; / &nbsp; MINI LESSON</small><h2 id="movie-title"></h2></div>
+    <button type="button" id="movie-close" aria-label="Close lesson">&times;</button>
+  </header>
+  <div class="movie-options">
+    <button type="button" id="movie-2d">2D</button>
+    <button type="button" id="movie-3d">3D</button>
+    <button type="button" id="movie-voice" aria-pressed="false">Voice off</button>
+    <span id="movie-count"></span>
+  </div>
+  <canvas id="movie-screen" width="960" height="390" aria-label="Animated lesson diagram"></canvas>
+  <div class="movie-copy" aria-live="polite"><strong id="movie-label"></strong><p id="movie-caption"></p></div>
+  <input type="range" id="movie-progress" min="0" max="1000" value="0" aria-label="Lesson position">
+  <footer class="movie-options">
+    <button type="button" id="movie-prev">Previous</button>
+    <button type="button" id="movie-play">Pause</button>
+    <button type="button" id="movie-next">Next</button>
+    <span id="movie-clock"></span>
+  </footer>
+</dialog>

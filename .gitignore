@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+instance/
+BLOOM-GitHub.zip
+instance/*.sqlite3
+instance/*.sqlite3-*
+instance/secret_key
+instance/ai_config.json
+instance/ai_config.tmp
+instance/*.log
+instance/uploads/
+uploads/

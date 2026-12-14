@@ -1,0 +1,36 @@
+GitHub setup
+============
+Push the extracted project including .github/workflows/checks.yml to a private GitHub repository. Review BLOOM checks in Actions. This workflow tests the image and does not publish it. GitHub Pages cannot run this Flask server. Connect the repository to a Docker web host for a live URL. Keep secrets in the host environment only.
+
+Render setup for a separate BLOOM deployment
+===========================================
+Use New > Blueprint with the new BLOOM repository and render.yaml.
+Review the paid Starter service and 1 GB disk estimate before applying.
+Enter GEMINI_API_KEY directly in Render. Render generates the session
+secret and supplies RENDER_EXTERNAL_URL. For a custom domain, set
+BLOOM_PUBLIC_BASE_URL explicitly. Check /healthz and test a Gemini request.
+
+Manual deployment alternative
+==============================
+
+1. Deploy this folder with the included Dockerfile. Mount a persistent volume
+   at /var/data for both SQLite and uploaded notes. Use one app replica.
+
+2. Set the health check path to /healthz.
+
+3. Set these Environment Variables on your hosting platform (Render / Railway / Cloud Run):
+   - GEMINI_API_KEY=<your-gemini-api-key>
+   - BLOOM_AI_PROVIDER=gemini
+   - BLOOM_SECRET_KEY=<long-random-string>
+   - BLOOM_HTTPS=1
+   - BLOOM_INSTANCE_PATH=/var/data
+   - BLOOM_DATABASE=/var/data/bloom.sqlite3
+   - BLOOM_PUBLIC_BASE_URL=https://your-deployed-domain.com
+
+4. Start Command for Production:
+   gunicorn wsgi:app --preload --bind 0.0.0.0:$PORT --workers 2 --timeout 180
+
+5. Local Verification Commands:
+   python -m unittest discover -s tests -v
+   node --test tests/*.test.cjs
+   python app.py

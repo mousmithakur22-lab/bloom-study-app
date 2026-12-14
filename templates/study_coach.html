@@ -1,0 +1,32 @@
+{% macro robot() %}
+<span class="bloomie-robot" aria-hidden="true"><span class="bloomie-antenna"></span><span class="bloomie-head"><span class="bloomie-face"><i></i><i></i><b></b></span></span><span class="bloomie-body"><span>♥</span></span><span class="bloomie-arm"></span><span class="bloomie-arm bloomie-arm-left"></span><span class="bloomie-feet"></span></span>
+{% endmacro %}
+<aside class="bloomie" aria-label="Bloomie study assistant">
+  <section class="bloomie-panel" id="bloomie-panel" aria-labelledby="bloomie-title" hidden>
+    <header class="bloomie-header"><div>{{ robot() }}</div><div><h2 id="bloomie-title">Hi, I'm Bloomie!</h2><p><a href="{{ url_for('robo.index') }}" style="color:inherit">Robo Chat &amp; video lessons &rarr;</a></p></div><button type="button" id="bloomie-close" aria-label="Close assistant">×</button></header>
+    <div class="bloomie-messages" id="bloomie-messages" role="log" aria-label="Study conversation" aria-live="polite"><p class="bloomie-message">{% if config.AI_PROVIDER == 'disabled' %}AI is not connected. Run python setup_ai.py in the project terminal, then restart BLOOM.{% else %}Beep boop! A little progress, together. 🌱 Tell me your dream company or a topic you're learning. We'll find your next small step!{% endif %}</p></div>
+    <div id="robo-context" class="robo-tools" data-plan="{{ url_for('study.plan') }}" data-revise="{{ url_for('revision.index') }}" data-task="{{ url_for('auth.dashboard') }}">
+      <label id="robo-label" for="robo-item">Help with this page</label>
+      <select id="robo-item" hidden></select>
+      <div id="robo-actions" class="robo-buttons"></div>
+      <small>Review the draft before sending it.</small>
+    </div>
+    <details style="padding:0 16px"><summary>More study prompts</summary><div class="bloomie-prompts"><button type="button" data-prompt="Help me prepare for a company interview. Ask me about my target company, role and current skills.">Company prep</button><button type="button" data-prompt="Help me make a realistic study plan. Ask about my goal, deadline and available time.">Plan my study</button><button type="button" data-prompt="I'd like simple study notes and practice questions. Ask me which topic and language.">Explain a topic</button></div></details>
+    <a class="text-link" href="{{ url_for('revision.index') }}" style="display:block;padding:10px 16px">Revise a photo, PDF or study link &rarr;</a>
+    <p class="bloomie-status" id="bloomie-status" role="status"></p>
+    <a class="text-link" href="{{ url_for('study.plan') }}#bloomie-plan-builder" id="bloomie-build-link" style="display:block;padding:0 16px 10px;font-size:12px">Create a plan I can save →</a>
+    <form id="bloomie-form" action="{{ url_for('study.coach') }}" method="post" data-timeout="{{ 610000 if config.AI_PROVIDER == 'ollama' else 95000 }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="bloomie-level">Explanation level</label>
+      <select id="bloomie-level" name="level" style="padding:6px;width:100%;margin-bottom:6px">
+        <option value="progressive">Easy &rarr; Medium &rarr; Hard</option>
+        <option value="easy">Easy &middot; Basics</option><option value="medium">Medium &middot; Worked examples</option>
+        <option value="hard">Hard &middot; Advanced applications</option>
+      </select>
+      <label for="bloomie-input">What shall we learn?</label>
+      <div class="bloomie-compose"><textarea id="bloomie-input" name="message" maxlength="2000" rows="2" placeholder="Tell me your goal… in your language" required></textarea><button type="submit" id="bloomie-send">Send</button></div>
+    </form>
+    <footer><span>AI can make mistakes. {{ 'Chat runs locally with Ollama.' if config.AI_PROVIDER == 'ollama' else ('Bloomie AI is disabled.' if config.AI_PROVIDER == 'disabled' else 'Provider: ' ~ config.AI_PROVIDER) }} Chat clears when you leave.</span><button type="button" id="bloomie-reset">New chat</button></footer>
+  </section>
+  <button type="button" class="bloomie-launcher" id="bloomie-launcher" aria-expanded="false" aria-controls="bloomie-panel"><span class="bloomie-greeting">Let's study together!</span>{{ robot() }}<span class="bloomie-name">Ask Bloomie</span></button>
+</aside>

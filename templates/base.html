@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#655184">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <title>{% block title %}BLOOM{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='bloom-reference-3') }}">
+  {% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='css/coach.css', v='workspace-4') }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pastel.css', v='1') }}">
+  {% block extra_styles %}{% endblock %}
+  {% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='css/mini-lesson.css') }}">{% endif %}
+</head>
+<body data-page="{{ request.endpoint }}" data-user-id="{{ g.user['id'] if g.user else '' }}" class="{% if g.user %}workspace-body{% endif %} {% block body_class %}{% endblock %}">
+  {% if g.user %}
+    <div class="app-shell">
+      <aside class="app-sidebar">
+        <a class="brand" href="{{ url_for('auth.dashboard') }}" aria-label="BLOOM dashboard">
+          <span class="brand-mark" aria-hidden="true">B</span><span>BLOOM</span>
+        </a>
+        <p class="sidebar-caption">YOUR STUDY SPACE</p>
+        <nav class="workspace-nav" aria-label="Workspace navigation">
+          <a class="{{ 'active' if request.endpoint == 'auth.dashboard' else '' }}" href="{{ url_for('auth.dashboard') }}"><span class="nav-icon">D</span>Dashboard</a>
+          <a class="{{ 'active' if request.endpoint == 'notes.index' else '' }}" href="{{ url_for('notes.index') }}"><span class="nav-icon">N</span>LearnSpace</a>
+          <a class="{{ 'active' if request.endpoint == 'tasks.index' else '' }}" href="{{ url_for('tasks.index') }}"><span class="nav-icon">T</span>Tasks & deadlines</a>
+          <a class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') else '' }}" href="{{ url_for('study.plan') }}"><span class="nav-icon">F</span>Study planner</a>
+          <a class="{{ 'active' if request.endpoint == 'revision.index' else '' }}" href="{{ url_for('revision.index') }}"><span class="nav-icon">R</span>Revision session</a>
+          <a class="{{ 'active' if request.endpoint == 'revision.practice' else '' }}" href="{{ url_for('revision.practice') }}"><span class="nav-icon">G</span>Practice</a>
+          <a class="{{ 'active' if request.endpoint and request.endpoint.startswith('projects.') else '' }}" href="{{ url_for('projects.index') }}"><span class="nav-icon">P</span>TeamSpace</a>
+          <a class="{{ 'active' if request.endpoint and request.endpoint.startswith('skills.') else '' }}" href="{{ url_for('skills.index') }}"><span class="nav-icon">S</span>SkillPath</a>
+          <a class="{{ 'active' if request.endpoint == 'robo.index' else '' }}" href="{{ url_for('robo.index') }}"><span class="nav-icon">B</span>Robo Chat</a>
+          <a href="{{ url_for('static', filename='offline.html') }}"><span class="nav-icon">O</span>Offline notes</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-profile"><span class="profile-avatar">{{ g.user['name'][:1]|upper }}</span><span><strong>{{ g.user['name'] }}</strong><small>My account</small></span></div>
+          <form class="sidebar-logout" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit"><span class="nav-icon">X</span>Log out</button></form>
+        </div>
+      </aside>
+      <div class="app-main-column">
+        <header class="app-topbar"><div><p class="topbar-kicker">BLOOM WORKSPACE</p><p class="topbar-title">A little progress, every day.</p></div><span class="topbar-date">{{ g.user['name'] }}</span></header>
+        <main class="app-content">
+  {% else %}
+    <header class="site-header">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="BLOOM home"><span class="brand-mark" aria-hidden="true">B</span><span>BLOOM</span></a>
+      <nav aria-label="Main navigation"><a href="{{ url_for('home') }}#about">About</a><a href="{{ url_for('auth.login') }}">Log in</a><a class="nav-button" href="{{ url_for('auth.register') }}">Get started</a></nav>
+    </header>
+    <main>
+  {% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-list" role="status">{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  {% if g.user %}
+        <footer class="site-footer">Learn. Grow. Bloom.</footer>
+      </main>
+    </div>
+  </div>
+  {% else %}
+    </main>
+    <footer class="site-footer">Learn. Grow. Bloom.</footer>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% if g.user %}
+    {% include "study_coach.html" %}
+    {% include "mini_lesson.html" %}
+    <script src="{{ url_for('static', filename='js/mini-lesson.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/robo-workspace.js', v='lesson-1') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/coach.js', v='workspace-4') }}" defer></script>
+  {% endif %}
+</body>
+</html>
