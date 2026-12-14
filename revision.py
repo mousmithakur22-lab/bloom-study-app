@@ -268,6 +268,8 @@ def preview():
         return jsonify(error=str(exc)), 400
     if part["type"] == "input_text":
         text = part["text"]
+    elif part["type"] == "input_file" and current_app.config.get("DEVICE_READER"):
+        text = current_app.config["DEVICE_READER"](raw, True)
     elif part["type"] == "input_file":
         from io import BytesIO
         from pdfminer.high_level import extract_text
@@ -295,6 +297,8 @@ def generate():
     if not language or len(language) > 60:
         return jsonify(error="Enter a language of up to 60 characters."), 400
     local = request.form.get("mode") == "local"
+    if current_app.config.get("DEVICE_READER") and not ai_configured():
+        local = True
     if not local and not ai_configured():
         return jsonify(error="Bloomie needs an AI connection. Configure the API key using python setup_ai.py, then restart BLOOM."), 503
     try:

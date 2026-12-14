@@ -5,9 +5,12 @@ Push the extracted project including .github/workflows/checks.yml to a private G
 Render setup for a separate BLOOM deployment
 ===========================================
 Use New > Blueprint with the new BLOOM repository and render.yaml.
-Review the paid Starter service and 1 GB disk estimate before applying.
-Enter GEMINI_API_KEY directly in Render. Render generates the session
-secret and supplies RENDER_EXTERNAL_URL. For a custom domain, set
+Use a new Free web service with no disk. Check the estimate is zero.
+Demo only. Accounts, notes and uploads disappear on spin-down, restart
+or redeploy. Use disposable test data. Let BLOOM generate its session
+key alongside SQLite so old cookies expire when storage resets.
+Enter a free-tier GEMINI_API_KEY directly in Render. Render supplies
+RENDER_EXTERNAL_URL. For a custom domain, set
 BLOOM_PUBLIC_BASE_URL explicitly. Check /healthz and test a Gemini request.
 
 Manual deployment alternative

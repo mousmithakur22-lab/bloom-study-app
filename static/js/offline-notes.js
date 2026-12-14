@@ -76,6 +76,10 @@
       download.className = "download-link";
       download.textContent = "Open / download";
       download.addEventListener("click", () => {
+        if (window.BLOOMDevice) {
+          location.href = "/notes/" + encodeURIComponent(record.noteId) + "/download";
+          return;
+        }
         const url = URL.createObjectURL(record.blob);
         const link = document.createElement("a");
         link.href = url;

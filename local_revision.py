@@ -14,6 +14,10 @@ def local_pack(material):
     elif material["type"] in {"input_file", "input_image"}:
         pdf = material["type"] == "input_file"
         value = material["file_data" if pdf else "image_url"]
+        from flask import has_app_context, current_app
+        if has_app_context() and current_app.config.get("DEVICE_READER"):
+            text = current_app.config["DEVICE_READER"](base64.b64decode(value.split(",", 1)[1]), pdf)
+            return local_pack({"type": "input_text", "text": text}) if text.strip() else None
         try:
             process = subprocess.run(
                 [sys.executable, "-B", str(Path(__file__).with_name("study_reader.py")), "pdf" if pdf else "image"],

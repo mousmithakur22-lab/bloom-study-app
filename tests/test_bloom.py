@@ -285,7 +285,11 @@ class BloomIntegrationTests(unittest.TestCase):
             "csrf_token": token, "title": "Prepare presentation", "due_date": "",
             "due_time": "", "priority": "high", "estimated_minutes": "100",
         })
-        response = client.post("/study/plan", data={"csrf_token": token, "available_minutes": "60"})
+        from study import local_now
+        with self.app.app_context():
+            morning = local_now().replace(hour=9, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        with patch("study.local_now", return_value=morning):
+            response = client.post("/study/plan", data={"csrf_token": token, "available_minutes": "60"})
         body = response.get_data(as_text=True)
         self.assertIn("SUGGESTED SCHEDULE", body)
         self.assertIn("45 minute focus block", body)
@@ -304,7 +308,7 @@ class BloomIntegrationTests(unittest.TestCase):
         # A 100-minute task is broken into 45-minute focus blocks and a final 10-minute block.
         from study import _build_plan
         with self.app.app_context():
-            blocks = _build_plan([{"id": task_id, "title": "Prepare presentation", "priority": "high", "due_at": "", "estimated_minutes": 100}], 120)
+            blocks = _build_plan([{"id": task_id, "title": "Prepare presentation", "priority": "high", "due_at": "", "estimated_minutes": 100}], 120, start_day=morning.date())
         self.assertEqual([block["duration_minutes"] for block in blocks], [45, 45, 10])
 
     def test_dashboard_and_module_routes_render(self):

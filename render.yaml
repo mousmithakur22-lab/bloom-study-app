@@ -1,22 +1,15 @@
-# Paid service and disk. Review the estimate before applying.
+# Free demo only. SQLite, uploads and the local session key reset together.
 services:
   - type: web
-    name: bloom-study-app
+    name: bloom-study-free
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /healthz
-    numInstances: 1
     autoDeployTrigger: checksPass
-    disk:
-      name: bloom-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
-      - key: BLOOM_SECRET_KEY
-        generateValue: true
       - key: GEMINI_API_KEY
         sync: false
       - key: BLOOM_INSTANCE_PATH
-        value: /var/data
+        value: /tmp/bloom
       - key: BLOOM_DATABASE
-        value: /var/data/bloom.sqlite3
+        value: /tmp/bloom/bloom.sqlite3

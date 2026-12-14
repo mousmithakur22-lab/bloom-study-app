@@ -26,7 +26,7 @@
       const card = document.createElement('details');
       const question = document.createElement('summary');
       const answer = document.createElement('strong');
-      question.textContent = line.replaceAll(word[0], '_____');
+      question.textContent = line.split(word[0]).join('_____');
       answer.textContent = word[0];
       card.append(question, answer);
       cards.append(card);
@@ -68,7 +68,7 @@
     return 'bloom-practice:' + document.body.dataset.userId;
   }
   function savePractice() {
-    sessionStorage.setItem(practiceKey(), JSON.stringify({pack, language: packLanguage}));
+    (window.BLOOMDevice ? localStorage : sessionStorage).setItem(practiceKey(), JSON.stringify({pack, language: packLanguage}));
   }
   document.getElementById('revision-start-practice').addEventListener('click', () => {
     if (!pack) return;
@@ -253,7 +253,7 @@
       return;
     }
     closeCamera();
-    const local = event.submitter?.id === 'revision-local';
+    const local = event.submitter?.id === 'revision-local' || form.dataset.localDefault === '1';
     const localButton = document.getElementById('revision-local');
     localButton.disabled = true;
     const data = new FormData(form);
@@ -264,7 +264,7 @@
     output.setAttribute('aria-busy', 'true');
     pack = null;
     // A failed or too-short new revision must not reopen the previous topic.
-    try { sessionStorage.removeItem(practiceKey()); } catch (_) {}
+    try { (window.BLOOMDevice ? localStorage : sessionStorage).removeItem(practiceKey()); } catch (_) {}
     result.hidden = true;
     document.getElementById('revision-empty').hidden = false;
     const id = ++requestId;
@@ -346,6 +346,7 @@
       '\nFLOWCHART', pack.flowchart.join('\n↓\n'), '\nCONCEPT MAP', pack.diagram.center,
       ...pack.diagram.branches.map(x => '  → ' + x), '\nPRACTICE',
       ...pack.questions.map(x => x.question + '\nAnswer: ' + x.answer)].join('\n');
+    if (window.BLOOMDevice) return window.BLOOMDevice.saveRevision(text);
     const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
     const anchor = document.createElement('a');
     anchor.href = url;

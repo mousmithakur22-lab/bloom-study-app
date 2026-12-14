@@ -1,8 +1,24 @@
 (() => {
+  // Older Android WebViews lack replaceChildren. BLOOM passes fresh nodes.
+  if (typeof Element !== "undefined" && !Element.prototype.replaceChildren) {
+    Object.defineProperty(Element.prototype, "replaceChildren", {
+      configurable: true, writable: true,
+      value(...nodes) {
+        this.textContent = "";
+        this.append(...nodes);
+      }
+    });
+  }
   const userId = document.body?.dataset.userId;
+  if (window.BLOOMDevice) {
+    document.querySelector('.brand')?.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      location.href = userId ? '/device-settings' : '/restore';
+    });
+  }
   if (userId) localStorage.setItem("bloom-offline-user-id", userId);
 
-  if ("serviceWorker" in navigator && window.isSecureContext) {
+  if (!window.BLOOMDevice && "serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch(() => {});
     });

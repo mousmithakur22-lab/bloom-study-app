@@ -6,6 +6,8 @@ __pycache__/
 !.env.example
 instance/
 BLOOM-GitHub.zip
+BLOOM-Render.zip
+*.apk.idsig
 instance/*.sqlite3
 instance/*.sqlite3-*
 instance/secret_key
@@ -14,3 +16,10 @@ instance/ai_config.tmp
 instance/*.log
 instance/uploads/
 uploads/
+android/.gradle/
+android/build/
+android/local.properties
+*.apk
+*.jks
+*.keystore
+android/signing/

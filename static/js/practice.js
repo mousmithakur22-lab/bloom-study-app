@@ -68,7 +68,7 @@
     if (event.persisted) window.location.reload();
   });
   try {
-    const saved = JSON.parse(sessionStorage.getItem('bloom-practice:' + document.body.dataset.userId));
+    const saved = JSON.parse((window.BLOOMDevice ? localStorage : sessionStorage).getItem('bloom-practice:' + document.body.dataset.userId));
     if (!saved) return;
     const {pack, language} = saved;
     if (!pack || typeof pack.title !== 'string' || !Array.isArray(pack.key_points) || !pack.key_points.length ||
