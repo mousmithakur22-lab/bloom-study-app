@@ -1,12 +1,13 @@
-const CACHE_NAME = "bloom-shell-v4";
+const CACHE_NAME = "bloom-shell-owl-v7";
 const SHELL_FILES = [
   "/static/css/style.css",
   "/static/css/pastel.css?v=1",
   "/static/js/main.js",
   "/static/js/offline-notes.js",
-  "/static/manifest.json",
-  "/static/bloom-192.png",
-  "/static/bloom-512.png",
+  "/static/manifest.json?v=owl7",
+  "/static/bloom-180.png?v=owl7",
+  "/static/bloom-192.png?v=owl7",
+  "/static/bloom-512.png?v=owl7",
   "/static/offline.html"
 ];
 

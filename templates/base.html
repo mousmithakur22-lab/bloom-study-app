@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#655184">
-  <link rel="apple-touch-icon" href="/static/bloom-180.png">
-  <link rel="icon" href="/static/bloom-192.png">
-  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="apple-touch-icon" href="/static/bloom-180.png?v=owl7">
+  <link rel="icon" href="/static/bloom-192.png?v=owl7">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json', v='owl7') }}">
   <title>{% block title %}BLOOM{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='bloom-reference-3') }}">
   {% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='css/coach.css', v='workspace-4') }}">{% endif %}
@@ -19,7 +19,7 @@
     <div class="app-shell">
       <aside class="app-sidebar">
         <a class="brand" href="{{ url_for('auth.dashboard') }}" aria-label="BLOOM dashboard">
-          <span class="brand-mark" aria-hidden="true">B</span><span>BLOOM</span>
+          <img src="/static/bloom-192.png?v=owl7" width="46" height="46" alt="" style="border-radius:12px"><span>BLOOM</span>
         </a>
         <p class="sidebar-caption">YOUR STUDY SPACE</p>
         <nav class="workspace-nav" aria-label="Workspace navigation">
@@ -44,7 +44,7 @@
         <main class="app-content">
   {% else %}
     <header class="site-header">
-      <a class="brand" href="{{ url_for('home') }}" aria-label="BLOOM home"><span class="brand-mark" aria-hidden="true">B</span><span>BLOOM</span></a>
+      <a class="brand" href="{{ url_for('home') }}" aria-label="BLOOM home"><img src="/static/bloom-192.png?v=owl7" width="46" height="46" alt="" style="border-radius:12px"><span>BLOOM</span></a>
       <nav aria-label="Main navigation"><a href="{{ url_for('home') }}#about">About</a><a href="{{ url_for('auth.login') }}">Log in</a><a class="nav-button" href="{{ url_for('auth.register') }}">Get started</a></nav>
     </header>
     <main>
